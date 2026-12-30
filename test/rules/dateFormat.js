@@ -55,4 +55,39 @@ describe('dateFormat', () => {
       }),
     );
   });
+  it('should pass time format with colons using string rule', async () => {
+    const v = new Validator(
+      { attr: '12:30:00' },
+      { attr: 'dateFormat:HH:mm:ss' },
+    );
+
+    const matched = await v.passes();
+
+    assert.equal(matched, true);
+  });
+
+  it('should pass time format with colons using array of string rules', async () => {
+    const v = new Validator(
+      { start_time: '12:30:00', end_time: '18:45:30' },
+      {
+        start_time: ['required', 'dateFormat:HH:mm:ss'],
+        end_time: ['required', 'dateFormat:HH:mm:ss'],
+      },
+    );
+
+    const matched = await v.passes();
+
+    assert.equal(matched, true);
+  });
+
+  it('should fail invalid time against HH:mm:ss', async () => {
+    const v = new Validator(
+      { attr: '25:00:00' },
+      { attr: ['dateFormat:HH:mm:ss'] },
+    );
+
+    const matched = await v.fails();
+
+    assert.equal(matched, true);
+  });
 });
